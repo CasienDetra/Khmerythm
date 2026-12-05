@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode, type PointerEvent as ReactPointerEven
 import { cx } from '../../cx'
 import { KeyboardProvider, useKeyboardContext } from './context'
 import { KHMER_LAYOUT } from './layout'
-import { KEYBOARD_THEMES, resolveKeyVariant, toRgba } from './themes'
+import { getKeyboardTheme, resolveKeyVariant, toRgba } from './themes'
 import { KEYCODE, type KeyboardProps } from './types'
 
 export default function Keyboard({
@@ -144,7 +144,8 @@ function Key({ code, width = 50, children }: { code?: KEYCODE; width?: number; c
   const { themeName, pressedKeys, requiredCodes, pressKey, releaseKey } = useKeyboardContext()
   const pointerSessionRef = useRef(false)
   const [pointerDown, setPointerDown] = useState(false)
-  const variant = KEYBOARD_THEMES[themeName].variants[resolveKeyVariant(themeName, code)]
+  const theme = getKeyboardTheme(themeName)
+  const variant = theme.variants[resolveKeyVariant(themeName, code)]
   const visuallyPressed = (code && pressedKeys.has(code)) || pointerDown
 
   const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {

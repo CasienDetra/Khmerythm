@@ -2,22 +2,20 @@ import { KEYCODE, type KeyboardThemeDefinition, type KeyboardThemeName, type Key
 
 export const DEFAULT_KEY_VARIANT_SLOT: KeyVariantSlot = 'light'
 
-const CLASSIC_DARK_KEYS: KEYCODE[] = [
-  KEYCODE.F5, KEYCODE.F6, KEYCODE.F7, KEYCODE.F8, KEYCODE.F9, KEYCODE.F13,
-  KEYCODE.Delete, KEYCODE.F14, KEYCODE.Backspace, KEYCODE.PageUp, KEYCODE.Tab,
-  KEYCODE.Backslash, KEYCODE.PageDown, KEYCODE.CapsLock, KEYCODE.Enter,
-  KEYCODE.Home, KEYCODE.ShiftLeft, KEYCODE.ShiftRight, KEYCODE.End,
-  KEYCODE.ControlLeft, KEYCODE.AltLeft, KEYCODE.MetaLeft, KEYCODE.MetaRight,
-  KEYCODE.Fn, KEYCODE.ControlRight,
-]
+/* Shared across themes, so a layout change is made in one place. */
+const ARROW_KEYS: KEYCODE[] = [KEYCODE.ArrowLeft, KEYCODE.ArrowRight, KEYCODE.ArrowUp, KEYCODE.ArrowDown]
+const ESCAPE_ENTER: KEYCODE[] = [KEYCODE.Escape, KEYCODE.Enter]
 
-const MINT_DARK_KEYS: KEYCODE[] = [
+/* The F-row/modifier block every dark theme paints the same way. */
+const BASE_DARK_KEYS: KEYCODE[] = [
   KEYCODE.F5, KEYCODE.F6, KEYCODE.F7, KEYCODE.F8, KEYCODE.F9, KEYCODE.F13,
   KEYCODE.Delete, KEYCODE.F14, KEYCODE.Backspace, KEYCODE.PageUp, KEYCODE.Tab,
   KEYCODE.PageDown, KEYCODE.CapsLock, KEYCODE.Home, KEYCODE.ShiftLeft,
   KEYCODE.ShiftRight, KEYCODE.End, KEYCODE.ControlLeft, KEYCODE.AltLeft,
   KEYCODE.MetaLeft, KEYCODE.MetaRight, KEYCODE.Fn, KEYCODE.ControlRight,
 ]
+
+const CLASSIC_DARK_KEYS: KEYCODE[] = [...BASE_DARK_KEYS, KEYCODE.Backslash, KEYCODE.Enter]
 
 export const KEYBOARD_THEMES: Record<KeyboardThemeName, KeyboardThemeDefinition> = {
   classic: {
@@ -38,8 +36,8 @@ export const KEYBOARD_THEMES: Record<KeyboardThemeName, KeyboardThemeDefinition>
       light: { bg: '#EEEEEE', text: '#447B82' },
     },
     keyVariantOverrides: buildKeyVariantOverrides({
-      accent: [KEYCODE.Escape, KEYCODE.Enter, KEYCODE.ArrowLeft, KEYCODE.ArrowRight, KEYCODE.ArrowUp, KEYCODE.ArrowDown],
-      dark: MINT_DARK_KEYS,
+      accent: [...ESCAPE_ENTER, ...ARROW_KEYS],
+      dark: BASE_DARK_KEYS,
     }),
   },
   royal: {
@@ -49,8 +47,8 @@ export const KEYBOARD_THEMES: Record<KeyboardThemeName, KeyboardThemeDefinition>
       light: { bg: '#324974', text: 'rgba(255,255,255,0.7)' },
     },
     keyVariantOverrides: buildKeyVariantOverrides({
-      accent: [KEYCODE.Escape, KEYCODE.Enter, KEYCODE.ArrowLeft, KEYCODE.ArrowRight, KEYCODE.ArrowUp, KEYCODE.ArrowDown],
-      dark: MINT_DARK_KEYS,
+      accent: [...ESCAPE_ENTER, ...ARROW_KEYS],
+      dark: BASE_DARK_KEYS,
     }),
   },
   dolch: {
@@ -60,8 +58,8 @@ export const KEYBOARD_THEMES: Record<KeyboardThemeName, KeyboardThemeDefinition>
       light: { bg: '#4F5E78', text: 'rgba(255,255,255,0.7)' },
     },
     keyVariantOverrides: buildKeyVariantOverrides({
-      accent: [KEYCODE.Escape, KEYCODE.Enter, KEYCODE.Space],
-      dark: [...MINT_DARK_KEYS, KEYCODE.Backquote, KEYCODE.Backslash],
+      accent: [...ESCAPE_ENTER, KEYCODE.Space],
+      dark: [...BASE_DARK_KEYS, KEYCODE.Backquote, KEYCODE.Backslash],
     }),
   },
   sand: {
@@ -71,8 +69,8 @@ export const KEYBOARD_THEMES: Record<KeyboardThemeName, KeyboardThemeDefinition>
       light: { bg: '#EFEFEF', text: 'rgba(0,0,0,0.7)' },
     },
     keyVariantOverrides: buildKeyVariantOverrides({
-      accent: [KEYCODE.Escape, KEYCODE.Enter],
-      dark: MINT_DARK_KEYS,
+      accent: ESCAPE_ENTER,
+      dark: BASE_DARK_KEYS,
     }),
   },
   scarlet: {
@@ -82,40 +80,45 @@ export const KEYBOARD_THEMES: Record<KeyboardThemeName, KeyboardThemeDefinition>
       light: { bg: '#E4D7D7', text: '#8F4246' },
     },
     keyVariantOverrides: buildKeyVariantOverrides({
-      accent: [KEYCODE.Escape, KEYCODE.Enter],
-      dark: MINT_DARK_KEYS,
+      accent: ESCAPE_ENTER,
+      dark: BASE_DARK_KEYS,
     }),
   },
 }
 
+/* Later lists win: a key present in both accent and dark resolves to dark. */
 export function buildKeyVariantOverrides({
   accent = [],
   dark = [],
-  light = [],
 }: {
   accent?: KEYCODE[]
   dark?: KEYCODE[]
-  light?: KEYCODE[]
 }): Partial<Record<KEYCODE, KeyVariantSlot>> {
   const entries: Array<[KEYCODE, KeyVariantSlot]> = []
   for (const keyCode of accent) entries.push([keyCode, 'accent'])
   for (const keyCode of dark) entries.push([keyCode, 'dark'])
-  for (const keyCode of light) entries.push([keyCode, 'light'])
   return Object.fromEntries(entries) as Partial<Record<KEYCODE, KeyVariantSlot>>
 }
 
+/* Falls back to classic so a stale or hand-edited theme name cannot crash the render. */
+export function getKeyboardTheme(themeName: KeyboardThemeName): KeyboardThemeDefinition {
+  return KEYBOARD_THEMES[themeName] ?? KEYBOARD_THEMES.classic
+}
+
 export function resolveKeyVariant(themeName: KeyboardThemeName, keyCode?: KEYCODE): KeyVariantSlot {
-  if (!keyCode) return DEFAULT_KEY_VARIANT_SLOT
-  return KEYBOARD_THEMES[themeName].keyVariantOverrides[keyCode] ?? DEFAULT_KEY_VARIANT_SLOT
+  if (keyCode === undefined) return DEFAULT_KEY_VARIANT_SLOT
+  const overrides = getKeyboardTheme(themeName).keyVariantOverrides
+  if (!Object.prototype.hasOwnProperty.call(overrides, keyCode)) return DEFAULT_KEY_VARIANT_SLOT
+  return overrides[keyCode] ?? DEFAULT_KEY_VARIANT_SLOT
 }
 
 export function toRgba(color: string, alpha: number): string {
   if (!color.startsWith('#')) return color
   const value = color.slice(1)
+  if (!/^(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value)) return color
   const hex = value.length === 3
     ? value.split('').map((char) => `${char}${char}`).join('')
     : value
-  if (hex.length !== 6) return color
   const red = Number.parseInt(hex.slice(0, 2), 16)
   const green = Number.parseInt(hex.slice(2, 4), 16)
   const blue = Number.parseInt(hex.slice(4, 6), 16)

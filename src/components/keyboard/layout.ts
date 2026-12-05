@@ -1,12 +1,14 @@
 import { khmerKeyboardLayout } from '../../keyboardLayout'
 
-const CODE_BY_CHAR: Record<string, string> = {
+/* Null prototype: a key whose name matches a prototype member must not
+   resolve to Object.prototype's functions during lookups. */
+const CODE_BY_CHAR: Record<string, string> = Object.assign(Object.create(null) as Record<string, string>, {
   '`': 'Backquote',
   '-': 'Minus', '=': 'Equal',
   '[': 'BracketLeft', ']': 'BracketRight', '\\': 'Backslash',
   ';': 'Semicolon', "'": 'Quote',
   ',': 'Comma', '.': 'Period', '/': 'Slash',
-}
+})
 
 for (const digit of '1234567890') CODE_BY_CHAR[digit] = `Digit${digit}`
 for (const row of 'qwertyuiopasdfghjklzxcvbnm') CODE_BY_CHAR[row] = `Key${row.toUpperCase()}`
