@@ -542,7 +542,7 @@ export default function App() {
         </div>
 
         <div id="text-to-type-container" tabIndex={0} ref={containerRef} onClick={focusInput} onFocus={focusInput}>
-          <div id="text-to-type" ref={textToTypeRef} className={cx(appSettings.ghostMode && 'ghost-mode')}>
+          <div id="text-to-type" lang="km" ref={textToTypeRef} className={cx(appSettings.ghostMode && 'ghost-mode')}>
             <span className="type-caret" ref={caretRef} aria-hidden="true" />
             {clusters.map((cluster, i) => {
               const typed = chars.progress[i]
