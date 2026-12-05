@@ -67,6 +67,14 @@ function getRandomWord(): string {
     return frequencyList[index];
 }
 
+const MIN_WORDS = 15
+const MAX_WORDS = 25
+
+/* Inclusive of both ends. */
+function randomWordCount(): number {
+    return Math.floor(Math.random() * (MAX_WORDS - MIN_WORDS + 1)) + MIN_WORDS;
+}
+
 function generateRandomParagraph(wordCount = 20): string {
     const paragraph: string[] = [];
     for (let i = 0; i < wordCount; i++) {
@@ -75,7 +83,7 @@ function generateRandomParagraph(wordCount = 20): string {
     return paragraph.join(' ');
 }
 
-function generateRandomTexts(count = 10, minWords = 15, maxWords = 25): string[] {
+function generateRandomTexts(count = 10, minWords = MIN_WORDS, maxWords = MAX_WORDS): string[] {
     const texts: string[] = [];
     for (let i = 0; i < count; i++) {
         const wordCount = Math.floor(Math.random() * (maxWords - minWords + 1)) + minWords;
@@ -84,4 +92,4 @@ function generateRandomTexts(count = 10, minWords = 15, maxWords = 25): string[]
     return texts;
 }
 
-export { frequencyList, getRandomWord, generateRandomParagraph, generateRandomTexts };
+export { frequencyList, getRandomWord, generateRandomParagraph, generateRandomTexts, randomWordCount, MIN_WORDS, MAX_WORDS };
