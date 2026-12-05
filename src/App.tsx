@@ -7,6 +7,7 @@ import { toKeyCodes } from './components/keyboard/layout'
 import Results from './components/Results'
 import TimerPanel, { type TimerToggle } from './components/TimerPanel'
 import SettingsSidebar from './components/SettingsSidebar'
+import { ToastStack, type Toast } from './components/ui/toast-stack'
 import { loadSettings, saveSettings, type Settings } from './settings'
 import { getRandomText } from './data/khmerTexts'
 import { getRequiredKeysForChar, splitKhmerText } from './keyboardLayout'
@@ -20,11 +21,11 @@ interface WpmPoint {
 }
 
 const TIMER_TOGGLES: TimerToggle[] = [
-  { time: 15, label: '15', cls: 'red' },
-  { time: 30, label: '30', cls: 'red' },
-  { time: 60, label: '60', cls: 'orange' },
-  { time: 120, label: '120', cls: 'orange' },
-  { time: 0, label: '∞', cls: 'green inf-toggle' },
+  { time: 15, label: '15' },
+  { time: 30, label: '30' },
+  { time: 60, label: '60' },
+  { time: 120, label: '120' },
+  { time: 0, label: '∞' },
 ]
 
 const NON_STARTING_KEYS = [
@@ -35,8 +36,6 @@ const NON_STARTING_KEYS = [
   'AudioVolumeUp', 'AudioVolumeDown', 'AudioVolumeMute',
   'Control', 'Alt', 'Meta', 'Shift',
 ]
-
-const SNACKBAR_DURATION = 5000
 
 function generateWordSet(): string[] {
   const words: string[] = []
@@ -103,7 +102,7 @@ export default function App() {
   const [avgWpm, setAvgWpm] = useState(0)
   const [finalAccuracy, setFinalAccuracy] = useState(0)
   const [accuracy, setAccuracy, accuracyRef] = useSyncState(0)
-  const [snackbar, setSnackbar] = useState({ message: '', visible: false })
+  const [toasts, setToasts] = useState<Toast[]>([])
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [appSettings, setAppSettings] = useState<Settings>(loadSettings)
 
@@ -114,7 +113,7 @@ export default function App() {
   const startTimeRef = useRef(0)
   const pauseStartTimeRef = useRef(0)
   const tabPressedRef = useRef(false)
-  const snackbarTimeoutRef = useRef<number | undefined>(undefined)
+  const toastIdRef = useRef(0)
   const wrongAudioRef = useRef<HTMLAudioElement | null>(null)
   const clusterTextRefs = useRef(new Map<number, HTMLSpanElement>())
   const clusterOverlayRefs = useRef(new Map<number, HTMLSpanElement>())
@@ -133,12 +132,18 @@ export default function App() {
 
   const showSnackbar = useCallback(
     (message: string) => {
-      setSnackbar({ message, visible: true })
-      window.clearTimeout(snackbarTimeoutRef.current)
-      snackbarTimeoutRef.current = window.setTimeout(() => setSnackbar({ message, visible: false }), SNACKBAR_DURATION)
+      const id = toastIdRef.current++
+      setToasts((current) => [
+        ...current.slice(-4),
+        { id, title: message, description: 'ចុច Tab + Enter ដើម្បីចាប់ផ្តើមឡើងវិញ' },
+      ])
     },
     [],
   )
+
+  const dismissToast = useCallback((id: number) => {
+    setToasts((current) => current.filter((toast) => toast.id !== id))
+  }, [])
 
   const updateStats = useCallback(() => {
     const history = wpmHistoryRef.current
@@ -628,9 +633,7 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
       />
 
-      <div id="snackbar" className={cx('snackbar', snackbar.visible && 'show')}>
-        {snackbar.message}
-      </div>
+      <ToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>
   )
 }

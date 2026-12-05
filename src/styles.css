@@ -1,3 +1,23 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* ------------------------------------------------------------------ *
+ * ui-lab components read shadcn tokens; map them onto this app's
+ * palette so they follow data-theme instead of shipping a second theme.
+ * ------------------------------------------------------------------ */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-muted: var(--panel-hover);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--border);
+  --color-destructive: var(--error);
+  --color-accent: var(--accent);
+  --shadow-wheel: var(--ui-shadow-wheel);
+}
+
 :root {
   --bg: #111113;
   --panel: #1a1a1d;
@@ -11,6 +31,8 @@
   --font-main: 'Kantumruy Pro', sans-serif;
   --font-ui: 'Inter', sans-serif;
   --font-stats: 'Roboto Mono', monospace;
+  /* ui-lab shadow token (dark default matches the lab's dark theme). */
+  --ui-shadow-wheel: inset 0 1px 2px oklch(0 0 0 / 0.5), inset 0 0 0 1px oklch(1 0 0 / 0.04);
 }
 
 :root[data-theme='light'] {
@@ -22,6 +44,7 @@
   --muted: #6e6e77;
   --muted-strong: #45454e;
   --error: #d64570;
+  --ui-shadow-wheel: inset 0 1px 2px oklch(0 0 0 / 0.08), inset 0 0 0 1px oklch(0 0 0 / 0.04);
 }
 
 :root[data-theme='light'] .brand:hover .brand-by {
@@ -60,26 +83,12 @@ button {
   font-family: inherit;
 }
 
-button:not(.keythm-key):not(.settings-switch),
+button:not(.keythm-key):not(.ui-lab *),
 .github-button {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.18));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 0 rgba(0, 0, 0, 0.45), 0 6px 12px rgba(0, 0, 0, 0.28);
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
-button:not(.keythm-key):not(.settings-switch):hover,
-.github-button:hover {
-  transform: translateY(-2px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 5px 0 rgba(0, 0, 0, 0.45), 0 10px 18px rgba(0, 0, 0, 0.3);
-}
-
-button:not(.keythm-key):not(.settings-switch):active,
-.github-button:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 0 rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.28);
-}
-
-button:focus-visible,
+button:focus-visible:not(.ui-lab *),
 #text-to-type-container:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -271,46 +280,6 @@ button:focus-visible,
 .timer-display {
   display: flex;
   align-items: center;
-}
-
-.timer-toggle {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  padding: 6px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.timer-toggle-option {
-  min-width: 52px;
-  height: 38px;
-  padding: 0 14px;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--muted-strong);
-  font-family: var(--font-stats);
-  font-size: 14px;
-  cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
-}
-
-.timer-toggle-option:hover {
-  color: var(--text);
-  background: var(--panel-hover);
-}
-
-.timer-toggle-option.selected {
-  color: var(--accent);
-  background: var(--panel-hover);
-}
-
-.inf-toggle {
-  font-size: 22px;
-  line-height: 1;
-  padding-bottom: 4px;
 }
 
 #text-to-type-container {
@@ -629,29 +598,6 @@ kbd {
   border: 0;
 }
 
-.snackbar {
-  position: fixed;
-  left: 50%;
-  bottom: 32px;
-  transform: translateX(-50%) translateY(16px);
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--border);
-  padding: 12px 22px;
-  border-radius: 8px;
-  font-size: 14px;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
-  z-index: 200;
-}
-
-.snackbar.show {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(0);
-}
-
 @media (max-width: 800px) {
   .topbar {
     padding: 20px 24px;
@@ -688,12 +634,6 @@ kbd {
     transition: none;
   }
 
-  button:not(.keythm-key):not(.settings-switch):hover,
-  .github-button:hover {
-    transform: none;
-  }
-
-  .hero-roll-up,
   .hero-roll-down,
   .type-caret {
     animation: none;
@@ -766,24 +706,8 @@ kbd {
   display: inline-block;
 }
 
-.hero-roll-up {
-  animation: roll-up 1s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
 .hero-roll-down {
   animation: roll-down 1s cubic-bezier(0.22, 0.61, 0.36, 1) 0.08s both;
-}
-
-@keyframes roll-up {
-  from {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }
 
 @keyframes roll-down {
@@ -1173,39 +1097,6 @@ kbd {
   color: var(--text);
 }
 
-.settings-volume input {
-  appearance: none;
-  width: 100%;
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--accent) var(--fill), var(--border) var(--fill));
-  cursor: pointer;
-}
-
-.settings-volume input::-webkit-slider-thumb {
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border: 3px solid var(--accent);
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-}
-
-.settings-volume input::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border: 3px solid var(--accent);
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-}
-
-.settings-volume input:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 .settings-volume b {
   min-width: 36px;
   text-align: right;
@@ -1213,49 +1104,6 @@ kbd {
   font-size: 12px;
   font-weight: 400;
   color: var(--muted-strong);
-}
-
-.settings-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 14px;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.settings-switch {
-  position: relative;
-  flex: none;
-  width: 44px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--border);
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.settings-switch.is-on {
-  background: var(--accent);
-}
-
-.settings-switch span {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--muted-strong);
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.settings-switch.is-on span {
-  transform: translateX(20px);
-  background: #fff;
 }
 
 .settings-hint {

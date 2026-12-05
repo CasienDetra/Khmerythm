@@ -1,9 +1,10 @@
-import type { CSSProperties } from 'react'
 import { Check } from 'lucide-react'
 import { cx } from '../cx'
 import { KEYBOARD_THEMES } from './keyboard/themes'
 import type { KeyboardThemeName } from './keyboard/types'
 import type { Settings, ThemeMode } from '../settings'
+import { ToggleSwitch } from './ui/toggle-switch'
+import { ElasticSlider } from './ui/elastic-slider'
 
 interface SettingsSidebarProps {
   open: boolean
@@ -34,46 +35,31 @@ export default function SettingsSidebar({
         <button className="settings-close" onClick={onClose} aria-label="Close settings">×</button>
       </div>
 
-      <div className="settings-section">
+      <div className="settings-section ui-lab">
         <span className="settings-label">Audio</span>
-        <div className="settings-option">
-          <span>Key sound</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={settings.sound}
-            className={cx('settings-switch', settings.sound && 'is-on')}
-            onClick={() => update('sound', !settings.sound)}
-          >
-            <span />
-          </button>
-        </div>
-        <div className="settings-option">
-          <span>Wrong-key sound</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={settings.wrongSound}
-            className={cx('settings-switch', settings.wrongSound && 'is-on')}
-            onClick={() => update('wrongSound', !settings.wrongSound)}
-          >
-            <span />
-          </button>
-        </div>
-        <label className="settings-volume">
+        <ToggleSwitch
+          className="py-0"
+          label="Key sound"
+          checked={settings.sound}
+          onCheckedChange={(next) => update('sound', next)}
+        />
+        <ToggleSwitch
+          className="py-0"
+          label="Wrong-key sound"
+          checked={settings.wrongSound}
+          onCheckedChange={(next) => update('wrongSound', next)}
+        />
+        <div className="settings-volume">
           <span>Volume</span>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
+          <ElasticSlider
+            label="Volume"
             value={settings.volume}
-            style={{ '--fill': `${settings.volume * 100}%` } as CSSProperties}
-            disabled={!settings.sound}
-            onChange={(e) => update('volume', Number(e.target.value))}
+            onChange={(next) => update('volume', next)}
+            muted={!settings.sound}
+            onMutedChange={(muted) => update('sound', !muted)}
           />
           <b>{Math.round(settings.volume * 100)}%</b>
-        </label>
+        </div>
       </div>
 
       <div className="settings-section">
@@ -93,20 +79,14 @@ export default function SettingsSidebar({
         </div>
       </div>
 
-      <div className="settings-section">
+      <div className="settings-section ui-lab">
         <span className="settings-label">Focus</span>
-        <div className="settings-option">
-          <span>Ghost mode</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={settings.ghostMode}
-            className={cx('settings-switch', settings.ghostMode && 'is-on')}
-            onClick={() => update('ghostMode', !settings.ghostMode)}
-          >
-            <span />
-          </button>
-        </div>
+        <ToggleSwitch
+          className="py-0"
+          label="Ghost mode"
+          checked={settings.ghostMode}
+          onCheckedChange={(next) => update('ghostMode', next)}
+        />
         <p className="settings-hint">Dims upcoming text so only the current character stays clear.</p>
       </div>
 
@@ -137,20 +117,14 @@ export default function SettingsSidebar({
         </div>
       </div>
 
-      <div className="settings-section">
+      <div className="settings-section ui-lab">
         <span className="settings-label">Keyboard</span>
-        <div className="settings-option">
-          <span>Show virtual keyboard</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={keyboardVisible}
-            className={cx('settings-switch', keyboardVisible && 'is-on')}
-            onClick={onToggleKeyboard}
-          >
-            <span />
-          </button>
-        </div>
+        <ToggleSwitch
+          className="py-0"
+          label="Show virtual keyboard"
+          checked={keyboardVisible}
+          onCheckedChange={onToggleKeyboard}
+        />
       </div>
 
       <p className="settings-hint">More settings coming soon.</p>

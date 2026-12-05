@@ -1,5 +1,6 @@
 import { Image as ImageIcon, RotateCcw } from 'lucide-react'
 import { Sparkline, type ChartPoint } from './charts'
+import { Odometer } from './ui/odometer'
 import { cx } from '../cx'
 
 export interface WpmPoint {
@@ -97,7 +98,7 @@ export default function Results({
       <div className="results-content">
         <div className="results-hero" key={visible ? 'shown' : 'hidden'}>
           <div className="hero-stat">
-            <strong className="hero-accent"><span className="hero-roll hero-roll-up">{avgWpm}</span></strong>
+            <Odometer value={avgWpm} digits={3} className="text-[96px] text-accent" />
             <span>WPM</span>
           </div>
           <div className="hero-stat">
