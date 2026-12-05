@@ -24,9 +24,10 @@
   --panel-hover: #25252a;
   --border: #2a2a31;
   --text: #d8d8dd;
-  --muted: #74757e;
+  --muted: #82838c;
   --muted-strong: #9b9ca5;
   --accent: #ff7a3d;
+  --accent-foreground: #111113;
   --error: #f38ba8;
   --font-main: 'Kantumruy Pro', sans-serif;
   --font-ui: 'Inter', sans-serif;
@@ -44,12 +45,21 @@
   --muted: #6e6e77;
   --muted-strong: #45454e;
   --error: #d64570;
+  /* Darker than the dark theme's accent: #ff7a3d fails AA on the near-white bg. */
+  --accent: #b8420f;
+  --accent-foreground: #ffffff;
   --ui-shadow-wheel: inset 0 1px 2px oklch(0 0 0 / 0.08), inset 0 0 0 1px oklch(0 0 0 / 0.04);
 }
 
 :root[data-theme='light'] .brand:hover .brand-by {
   color: #111;
   text-shadow: none;
+}
+
+/* The global hover lightens #ff7a3d, which would wash out the light theme's darker accent. */
+:root[data-theme='light'] .results-actions .restart-action:hover {
+  background: #a63a0d;
+  border-color: #a63a0d;
 }
 
 * {
@@ -901,7 +911,7 @@ kbd {
   padding: 4px 10px;
   border-radius: 99px;
   background: var(--accent);
-  color: var(--bg);
+  color: var(--accent-foreground);
   font-family: var(--font-stats);
   font-size: 11px;
   white-space: nowrap;
@@ -940,7 +950,7 @@ kbd {
 .results-actions .restart-action {
   background: var(--accent);
   border-color: var(--accent);
-  color: #111;
+  color: var(--accent-foreground);
   font-weight: 600;
 }
 
