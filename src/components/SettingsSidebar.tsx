@@ -29,7 +29,7 @@ export default function SettingsSidebar({
   const update = <K extends keyof Settings>(key: K, value: Settings[K]) => onChange({ ...settings, [key]: value })
 
   return (
-    <aside className={cx('settings-sidebar', open && 'is-open')} aria-hidden={!open}>
+    <aside className={cx('settings-sidebar', open && 'is-open')} aria-hidden={!open} inert={!open}>
       <div className="settings-head">
         <h2>Settings</h2>
         <button className="settings-close" onClick={onClose} aria-label="Close settings">×</button>
