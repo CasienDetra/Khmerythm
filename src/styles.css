@@ -576,20 +576,6 @@ kbd {
   transform: translateX(-14px) rotate(-60deg);
 }
 
-.results {
-  display: none;
-  width: min(100% - 48px, 1000px);
-  margin: 0 auto 80px;
-  padding: 24px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-}
-
-.results:not(.hidden) {
-  display: block;
-}
-
 .results-content {
   display: flex;
   flex-direction: column;
