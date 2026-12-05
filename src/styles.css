@@ -81,12 +81,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  scrollbar-width: none;
-}
-
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  display: none;
+  scrollbar-width: thin;
 }
 
 button {
@@ -308,13 +303,8 @@ button:focus-visible:not(.ui-lab *),
   height: 260px;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
   outline: none;
-}
-
-#text-to-type-container::-webkit-scrollbar {
-  display: none;
 }
 
 #text-to-type {
