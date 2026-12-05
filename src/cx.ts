@@ -1,3 +1,5 @@
-export function cx(...parts: Array<string | boolean | null | undefined>): string {
-  return parts.filter((p): p is string => !!p).join(' ')
+import { clsx, type ClassValue } from 'clsx'
+
+export function cx(...parts: ClassValue[]): string {
+  return clsx(...parts)
 }
