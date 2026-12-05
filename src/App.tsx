@@ -581,6 +581,7 @@ export default function App() {
           lang="km"
           rows={1}
           autoFocus
+          tabIndex={-1}
           spellCheck={false}
           autoCapitalize="none"
           autoComplete="off"

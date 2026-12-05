@@ -94,6 +94,16 @@ button:focus-visible:not(.ui-lab *),
   outline-offset: 3px;
 }
 
+/* Wrapped in @supports: a plain split gets re-merged by the CSS minifier,
+   and a browser without :has() would then drop the whole shared list —
+   outlines included. The textarea sits beside, not inside, the container. */
+@supports selector(#a:has(+ #b)) {
+  #text-to-type-container:has(~ #input-area:focus) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
 .app {
   min-height: 100vh;
   display: flex;
