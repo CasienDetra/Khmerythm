@@ -642,6 +642,11 @@ kbd {
   .type-caret {
     transition: none;
   }
+
+  .keythm-key-base,
+  .keythm-key-wing {
+    transition: none;
+  }
 }
 
 @keyframes chart-draw {
@@ -976,6 +981,13 @@ kbd {
 
 .settings-sidebar.is-open {
   transform: translateX(0);
+}
+
+/* The sidebar's own transition is declared above, so this must come after it. */
+@media (prefers-reduced-motion: reduce) {
+  .settings-sidebar {
+    transition: none;
+  }
 }
 
 .settings-head {
