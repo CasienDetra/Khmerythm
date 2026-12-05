@@ -74,7 +74,9 @@ export function KeyboardProvider({ children, theme, enableSound, requiredCodes, 
       const source = audioContext.createBufferSource()
       source.buffer = buffer
       const gain = audioContext.createGain()
-      gain.gain.value = volume
+      /* NaN/Infinity would throw on the AudioParam setter and abort the key
+         handler before onKeyEvent, leaving the key stuck pressed. */
+      gain.gain.value = Number.isFinite(volume) ? Math.min(Math.max(volume, 0), 1) : 0
       source.connect(gain).connect(audioContext.destination)
       source.start(0, startMs / 1000, durationMs / 1000)
     },

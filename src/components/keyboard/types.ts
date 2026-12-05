@@ -13,6 +13,8 @@ export interface KeyboardProps {
   enableSound?: boolean
   requiredCodes?: Set<string>
   onKeyEvent?: (event: KeyboardInteractionEvent) => void
+  /* Linear gain in the range 0–1; the provider clamps out-of-range and
+     non-finite values, so any caller is safe. */
   volume?: number
 }
 
